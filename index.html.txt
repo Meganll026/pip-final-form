@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Performance Improvement Plan</title>
+
+<!-- PDF generator -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+  body { font-family: Inter, system-ui, sans-serif; }
+</style>
+</head>
+
+<body class="bg-slate-100 p-6">
+<div class="max-w-4xl mx-auto bg-white rounded-xl shadow-md p-8">
+
+<h1 class="text-3xl font-bold text-blue-900 mb-2">Performance Improvement Plan</h1>
+<p class="text-sm text-slate-500 mb-6">Confidential Employee Relations Document</p>
+
+<form id="pip-form" class="space-y-6">
+
+<!-- Employee Info -->
+<section>
+<h2 class="text-lg font-semibold text-blue-800 mb-2">Employee Information</h2>
+<div class="grid md:grid-cols-2 gap-4">
+<input id="employee_name" placeholder="Employee Name" class="input">
+<input id="job_title" placeholder="Job Title" class="input">
+<input id="department" placeholder="Department" class="input">
+<input id="manager_name" placeholder="Manager Name" class="input">
+<input id="pip_date" type="date" class="input">
+</div>
+</section>
+
+<!-- Performance Concerns -->
+<section>
+<h2 class="text-lg font-semibold text-blue-800">Performance Concerns</h2>
+<textarea id="performance_concerns" class="textarea" placeholder="Describe specific performance issues..."></textarea>
+</section>
+
+<!-- Expectations -->
+<section>
+<h2 class="text-lg font-semibold text-blue-800">Performance Expectations</h2>
+<textarea id="performance_expectations" class="textarea"></textarea>
+</section>
+
+<!-- Actions -->
+<section>
+<h2 class="text-lg font-semibold text-blue-800">Required Improvement Actions</h2>
+<textarea id="required_actions" class="textarea"></textarea>
+</section>
+
+<!-- Support -->
+<section>
+<h2 class="text-lg font-semibold text-blue-800">Support & Resources</h2>
+<textarea id="support_resources" class="textarea"></textarea>
+</section>
+
+<!-- Timeline -->
+<section>
+<h2 class="text-lg font-semibold text-blue-800">Review Period</h2>
+<input id="review_period" placeholder="Example: 60 days" class="input">
+<input id="checkin_dates" placeholder="Scheduled Check-ins" class="input mt-2">
+</section>
+
+<!-- Consequences -->
+<section>
+<h2 class="text-lg font-semibold text-blue-800">Consequences</h2>
+<textarea id="consequences" class="textarea"></textarea>
+</section>
+
+<!-- Buttons -->
+<div class="flex gap-4 pt-6">
+<button type="button" id="save-btn" class="px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700">
+Save
+</button>
+
+<button type="button" id="download-btn" class="px-6 py-3 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700">
+Download PDF
+</button>
+</div>
+
+<p id="save-msg" class="text-green-600 font-semibold hidden">✓ Saved locally</p>
+
+</form>
+</div>
+
+<script>
+// Styling helpers
+document.querySelectorAll('.input').forEach(el =>
+  el.classList.add('w-full','border','rounded-lg','p-3')
+);
+document.querySelectorAll('.textarea').forEach(el =>
+  el.classList.add('w-full','border','rounded-lg','p-3','min-h-[120px]')
+);
+
+// Auto-save
+const fields = document.querySelectorAll('input, textarea');
+fields.forEach(f => {
+  const saved = localStorage.getItem(f.id);
+  if (saved) f.value = saved;
+  f.addEventListener('input', () => localStorage.setItem(f.id, f.value));
+});
+
+// Save confirmation
+document.getElementById('save-btn').onclick = () => {
+  fields.forEach(f => localStorage.setItem(f.id, f.value));
+  const msg = document.getElementById('save-msg');
+  msg.classList.remove('hidden');
+  setTimeout(() => msg.classList.add('hidden'), 2000);
+};
+
+// Download PDF
+document.getElementById('download-btn').onclick = () => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  let y = 10;
+  fields.forEach(f => {
+    doc.text(`${f.id.replaceAll('_',' ')}: ${f.value || '-'}`, 10, y);
+    y += 8;
+    if (y > 280) { doc.addPage(); y = 10; }
+  });
+  doc.save('Performance_Improvement_Plan.pdf');
+};
+</script>
+</body>
+</html>
